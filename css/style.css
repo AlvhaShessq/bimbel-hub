@@ -308,6 +308,13 @@ table.tabel { width: 100%; border-collapse: collapse; font-size: 14px; }
 /* video & episode */
 .pemutar { aspect-ratio: 16 / 9; width: 100%; border-radius: 14px; overflow: hidden; background: #0B1020; box-shadow: var(--bayang-l); }
 .pemutar iframe, .pemutar > div { width: 100%; height: 100%; border: 0; display: block; }
+.ruang-tonton { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.tonton-kiri { min-width: 0; }
+.tonton-kanan h3 { margin-top: 2px; }
+.tonton-kanan .episode-daftar { display: grid; gap: 2px; max-height: 360px; overflow-y: auto; margin: 0 -6px; padding: 0 6px; overscroll-behavior: contain; }
+@media (min-width: 900px) { .ruang-tonton { grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; } .tonton-kanan .episode-daftar { max-height: 460px; } }
+@media (min-width: 1024px) { .tonton-kanan { position: sticky; top: 24px; } .tonton-kanan .episode-daftar { max-height: calc(100vh - 210px); } }
+@media (min-width: 1440px) { .ruang-tonton { grid-template-columns: minmax(0, 1fr) 360px; } }
 .episode-daftar a { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; text-decoration: none; transition: background .15s; }
 .episode-daftar a:hover { background: var(--permukaan-2); }
 .episode-daftar a.aktif { background: var(--primer-50); color: var(--primer-700); }
