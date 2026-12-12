@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Bimbel Hub · Isi data contoh</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; background: #F8FAFC; color: #0F172A; margin: 0; padding: 20px; }
+    .kartu { max-width: 720px; margin: 0 auto 16px; background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; }
+    h1 { font-size: 20px; margin: 0 0 6px; } p { color: #475569; font-size: 14px; line-height: 1.5; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+    input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font: inherit; }
+    button { margin-top: 16px; background: #4F46E5; color: #fff; border: 0; border-radius: 10px; padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    #log { font: 12px/1.55 ui-monospace, Menlo, monospace; white-space: pre-wrap; max-height: 420px; overflow: auto; background: #0F172A; color: #E2E8F0; border-radius: 10px; padding: 12px; }
+    .ok { color: #4ADE80 } .gagal { color: #F87171 } .lewat { color: #FBBF24 }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; } td, th { border-bottom: 1px solid #E2E8F0; padding: 6px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="kartu">
+    <h1>Isi data contoh Bimbel Hub</h1>
+    <p>Halaman ini hanya <b>menambah</b> data. Data lama tidak diubah atau dihapus. Semua data contoh diberi nama berawalan <b>Contoh</b> dan username berawalan <b>contoh.</b>, tanpa nomor HP dan email, jadi tidak ada WA atau email yang terkirim.</p>
+    <form id="f">
+      <label for="u">Username admin</label><input id="u" name="username" autocomplete="username" required>
+      <label for="p">Sandi admin</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+      <button id="go" type="submit">Isi data contoh</button>
+    </form>
+  </div>
+  <div class="kartu"><div id="log">Menunggu…</div></div>
+  <div class="kartu" id="hasil" hidden></div>
+  <script src="./js/config.js?v=contoh"></script>
+  <script src="./js/seed-contoh.js?v=1"></script>
+  <script>
+    document.getElementById('f').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = document.getElementById('go'); b.disabled = true;
+      var log = document.getElementById('log'); log.textContent = '';
+      SeedContoh.jalankan(document.getElementById('u').value.trim(), document.getElementById('p').value, function (jenis, teks) {
+        var s = document.createElement('span'); s.className = jenis; s.textContent = teks + '\n'; log.appendChild(s); log.scrollTop = log.scrollHeight;
+      }).then(function (r) {
+        var h = document.getElementById('hasil'); h.hidden = false;
+        h.innerHTML = '<h1>Selesai</h1><p>' + r.ok + ' langkah berhasil, ' + r.gagal + ' gagal. Sandi akun uji (sama untuk semua, kecuali yang tertulis di kolom Kondisi): <b>' + r.sandi + '</b>. Catat sekarang, sandi ini tidak disimpan di mana pun.</p><table><tr><th>Peran</th><th>Nama</th><th>Username</th><th>Kondisi</th></tr>' +
+          r.akun.map(function (a) { return '<tr><td>' + a.role + '</td><td>' + a.nama + '</td><td>' + a.username + '</td><td>' + a.kondisi + '</td></tr>'; }).join('') + '</table>';
+      }).catch(function (er) { var s = document.createElement('span'); s.className = 'gagal'; s.textContent = 'BERHENTI: ' + (er && er.message || er); log.appendChild(s); })
+        .then(function () { b.disabled = false; });
+    });
+  </script>
+</body>
+</html>
