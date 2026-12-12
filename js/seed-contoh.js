@@ -404,6 +404,23 @@ var SeedContoh = (function () {
     var jIzin = jadwalId('m6', 'Fisika — GLBB');
     if (jIzin && (!jIzin.status || jIzin.status === 'Terjadwal')) await langkah('Fajar mengajukan izin sesi besok', async function () { var sm = await masukMurid('m6'); return panggil(sm, 'jadwal.izin', { jadwal_id: jIzin.jadwal_id, alasan: 'Contoh: ada lomba di sekolah' }); });
 
+    /* 11b. Dokumen episode & kontak CRM */
+    log('', '— 11b. Dokumen pendukung & kontak CRM');
+    for (i = 0; i < SERIES.length; i++) {
+      if (!idSeri[i]) continue;
+      var dtD = await langkah('Baca episode ' + SERIES[i].nama, function () { return panggil(adm, 'materi.detail', { series_id: idSeri[i], arsip: true }); });
+      var epD = daftar(dtD && (dtD.episode || dtD.episodes || dtD), 'episode_id')[0];
+      if (!epD || (epD.dokumen && epD.dokumen.length)) continue;
+      await langkah('Dokumen contoh untuk ' + epD.judul, function () { return panggil(adm, 'materi.unggahDok', { episode_id: epD.episode_id, nama: 'Contoh Modul ' + SERIES[i].mapel + ' (PDF)', url: 'https://example.com/contoh-modul-' + (i + 1) + '.pdf' }); });
+    }
+    await langkah('Sinkron kontak CRM dari akun', function () { return panggil(adm, 'crm.sync', {}); });
+    var kontak = daftar(await langkah('Baca kontak CRM', function () { return panggil(adm, 'crm.list', {}); }), 'kontak_id');
+    var kontakContoh = kontak.filter(function (k) { return /^Contoh/.test(k.nama || ''); });
+    for (i = 0; i < kontakContoh.length; i++) {
+      var kc = kontakContoh[i];
+      await langkah('Tag & tolak blast untuk kontak ' + kc.nama, function () { return panggil(adm, 'crm.simpan', { kontak_id: kc.kontak_id, tag: 'contoh, uji', catatan: 'Kontak contoh, jangan dikirimi pesan', opt_out: 'YA' }); });
+    }
+
     /* 12. Status akun nonaktif (terakhir, agar tidak menghalangi langkah lain) */
     log('', '— 12. Akun nonaktif');
     if (id.m8) await langkah('Nonaktifkan contoh.hana', function () { return panggil(adm, 'user.status', { user_id: id.m8, status: 'Nonaktif' }); });
