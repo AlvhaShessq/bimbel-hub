@@ -233,6 +233,7 @@ var SeedContoh = (function () {
       { judul: 'Contoh Test Pecahan (Aktif)', seri: 0, status: 'Aktif', kkm: 70, durasi_menit: 30, max_percobaan: 2, tenggat: tgl(14) },
       { judul: 'Contoh Test Pencernaan (Aktif, tenggat lewat)', seri: 1, status: 'Aktif', kkm: 75, durasi_menit: 20, max_percobaan: 1, tenggat: tgl(-3) },
       { judul: 'Contoh Test Tenses (Aktif, ada uraian)', seri: 2, status: 'Aktif', kkm: 70, durasi_menit: 40, max_percobaan: 3, tenggat: tgl(30) },
+      { judul: 'Contoh Test Pencernaan Ulangan (Aktif)', seri: 1, status: 'Aktif', kkm: 75, durasi_menit: 20, max_percobaan: 2, tenggat: tgl(21) },
       { judul: 'Contoh Test Draf', seri: 0, status: 'Draf', kkm: 70, durasi_menit: 15, max_percobaan: 1 },
       { judul: 'Contoh Test Arsip', seri: 1, status: 'Arsip', kkm: 60, durasi_menit: 15, max_percobaan: 1 }
     ];
@@ -379,15 +380,16 @@ var SeedContoh = (function () {
     }
     await langkah('Andi mengerjakan test pecahan (lulus, uraian menunggu nilai)', function () { return kerjakanTest('m1', 'Contoh Test Pecahan (Aktif)', true); });
     await langkah('Bunga mengerjakan test pecahan (nilai rendah)', function () { return kerjakanTest('m2', 'Contoh Test Pecahan (Aktif)', false); });
-    await langkah('Citra mengerjakan test pencernaan (tidak lulus)', function () { return kerjakanTest('m3', 'Contoh Test Pencernaan (Aktif, tenggat lewat)', false); });
-    await langkah('Dimas mengerjakan test pencernaan (lulus)', function () { return kerjakanTest('m4', 'Contoh Test Pencernaan (Aktif, tenggat lewat)', true); });
+    await langkah('Citra mengerjakan test pencernaan (tidak lulus)', function () { return kerjakanTest('m3', 'Contoh Test Pencernaan Ulangan (Aktif)', false); });
+    await langkah('Dimas mengerjakan test pencernaan (lulus)', function () { return kerjakanTest('m4', 'Contoh Test Pencernaan Ulangan (Aktif)', true); });
     await langkah('Eka mengerjakan test tenses (uraian menunggu dinilai)', function () { return kerjakanTest('m5', 'Contoh Test Tenses (Aktif, ada uraian)', true); });
     await langkah('Fajar mengerjakan test tenses (akan dinilai guru)', function () { return kerjakanTest('m6', 'Contoh Test Tenses (Aktif, ada uraian)', true); });
     var nilai = daftar(await panggil(adm, 'test.penilaian', {}), 'hasil_id');
+    function skorUraian(n, f) { var o = {}; (n.soal || []).filter(function (x) { return x.tipe === 'Uraian'; }).forEach(function (x) { o[x.soal_id] = Math.round(Number(x.bobot || 1) * f * 2) / 2; }); return o; }
     var hasilFajar = nilai.filter(function (n) { return n.nama_murid === uname.m6.nama; })[0];
-    if (hasilFajar) await langkah('Guru menilai uraian Fajar', function () { return panggil(adm, 'test.nilai', { hasil_id: hasilFajar.hasil_id, nilai: 85, catatan: 'Contoh: kalimat sudah tepat, perhatikan ejaan.' }); });
+    if (hasilFajar) await langkah('Guru menilai uraian Fajar', function () { return panggil(adm, 'test.nilai', { hasil_id: hasilFajar.hasil_id, nilai: skorUraian(hasilFajar, 0.85), catatan: 'Contoh: kalimat sudah tepat, perhatikan ejaan.' }); });
     var hasilAndi = nilai.filter(function (n) { return n.nama_murid === uname.m1.nama; })[0];
-    if (hasilAndi) await langkah('Guru menilai uraian Andi', function () { return panggil(adm, 'test.nilai', { hasil_id: hasilAndi.hasil_id, nilai: 90, catatan: 'Contoh: penjelasan runtut.' }); });
+    if (hasilAndi) await langkah('Guru menilai uraian Andi', function () { return panggil(adm, 'test.nilai', { hasil_id: hasilAndi.hasil_id, nilai: skorUraian(hasilAndi, 0.9), catatan: 'Contoh: penjelasan runtut.' }); });
 
     var NONTON = [['m1', 0, [true, true, false]], ['m2', 0, [true, false, false]], ['m3', 1, [true, true, true]], ['m4', 1, [false, false, false]], ['m5', 2, [true, true, false]], ['m6', 2, [true, false, false]]];
     for (i = 0; i < NONTON.length; i++) {
@@ -404,7 +406,7 @@ var SeedContoh = (function () {
       });
     }
     var jIzin = jadwalId('m6', 'Fisika — GLBB');
-    if (jIzin && (!jIzin.status || jIzin.status === 'Terjadwal')) await langkah('Fajar mengajukan izin sesi besok', async function () { var sm = await masukMurid('m6'); return panggil(sm, 'jadwal.izin', { jadwal_id: jIzin.jadwal_id, alasan: 'Contoh: ada lomba di sekolah' }); });
+    if (jIzin && (!jIzin.status || jIzin.status === 'Terjadwal')) await langkah('Ibu Wati mengajukan izin sesi Fajar', async function () { var sm = await masuk('o5'); return panggil(sm, 'jadwal.izin', { jadwal_id: jIzin.jadwal_id, alasan: 'Contoh: ada lomba di sekolah' }); });
 
     /* 11b. Dokumen episode & kontak CRM */
     log('', '— 11b. Dokumen pendukung & kontak CRM');
