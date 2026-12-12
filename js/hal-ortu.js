@@ -112,7 +112,7 @@ function modalBukti(dipilih, total, d) {
     var file = this.files[0];
     bacaBerkas(file, d.bukti_maks_mb || 5).then(function (b) {
       berkas = b; $('#zonaBukti', m.el).classList.add('ada'); $('#zonaBukti b', m.el).textContent = 'Berkas siap: ' + (file.name || 'bukti');
-      $('#pratBukti', m.el).innerHTML = /^data:image/.test(b.data) ? '<img src="' + b.data + '" alt="Pratinjau bukti" style="max-height:220px;border:2.5px solid var(--navy);border-radius:12px;justify-self:center">' : '<span class="chip">' + ikon('dok', 's') + 'PDF ' + Math.round(b.ukuran / 1024) + ' KB</span>';
+      $('#pratBukti', m.el).innerHTML = /^data:image/.test(b.data) ? '<img src="' + b.data + '" alt="Pratinjau bukti" style="max-height:220px;border:1px solid var(--garis-c);border-radius:12px;justify-self:center">' : '<span class="chip">' + ikon('dok', 's') + 'PDF ' + Math.round(b.ukuran / 1024) + ' KB</span>';
     }, Toast.galat.bind(Toast));
   };
 }

@@ -83,7 +83,7 @@ function nilaiEkspor(c, r) { if (c.ekspor) return c.ekspor(r[c.k], r); var v = r
 function eksporCSV(nama, kolom, baris) {
   kolom = kolom.filter(function (c) { return c.ekspor !== false; });
   var sel = function (s) { s = String(s == null ? '' : s); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  var csv = '﻿' + kolom.map(function (c) { return sel(c.label); }).join(';') + '\n' + baris.map(function (r) { return kolom.map(function (c) { return sel(nilaiEkspor(c, r)); }).join(';'); }).join('\n');
+  var csv = '\uFEFF' + kolom.map(function (c) { return sel(c.label); }).join(';') + '\n' + baris.map(function (r) { return kolom.map(function (c) { return sel(nilaiEkspor(c, r)); }).join(';'); }).join('\n');
   unduhTeks(nama.replace(/[^\w\-]+/g, '_') + '_' + tglIso() + '.csv', csv, 'text/csv;charset=utf-8');
 }
 var URL_JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', URL_QR = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
@@ -115,14 +115,14 @@ function grafikGaris(titik, o) {
   var mn = o.min != null ? o.min : Math.max(0, Math.floor((Math.min.apply(null, ada.map(function (t) { return t.nilai; })) - 10) / 10) * 10), mx = o.max != null ? o.max : 100;
   var X = function (i) { return pl + (titik.length === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (titik.length - 1)); }, Y = function (v) { return pt + (1 - (v - mn) / (mx - mn || 1)) * (H - pt - pb); };
   var s = '<svg class="grafik" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label || 'Grafik nilai') + '">';
-  for (var g = 0; g <= 4; g++) { var v = mn + (mx - mn) * g / 4, y = Y(v); s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="#D8CBB2" stroke-dasharray="4 4"/><text x="' + (pl - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + Math.round(v) + '</text>'; }
-  if (o.kkm) { var yk = Y(o.kkm); s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yk + '" y2="' + yk + '" stroke="#E4572E" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (W - pr) + '" y="' + (yk - 5) + '" text-anchor="end" style="fill:#B42318">KKM ' + o.kkm + '</text>'; }
+  for (var g = 0; g <= 4; g++) { var v = mn + (mx - mn) * g / 4, y = Y(v); s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="#E2E8F0" stroke-dasharray="4 4"/><text x="' + (pl - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + Math.round(v) + '</text>'; }
+  if (o.kkm) { var yk = Y(o.kkm); s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yk + '" y2="' + yk + '" stroke="#F43F5E" stroke-width="1.5" stroke-dasharray="6 4"/><text x="' + (W - pr) + '" y="' + (yk - 5) + '" text-anchor="end" style="fill:#E11D48;font-weight:600">KKM ' + o.kkm + '</text>'; }
   var path = '', area = '', awal = null, akhir = null;
   titik.forEach(function (t, i) { if (t.nilai == null) return; var x = X(i), y = Y(t.nilai); path += (path ? 'L' : 'M') + x + ' ' + y; if (awal == null) awal = x; akhir = x; });
   area = path + 'L' + akhir + ' ' + (H - pb) + 'L' + awal + ' ' + (H - pb) + 'Z';
-  s += '<path d="' + area + '" fill="#DCE3FF" opacity=".8"/><path d="' + path + '" fill="none" stroke="#1F2A44" stroke-width="2.5"/>';
+  s += '<path d="' + area + '" fill="#EEF2FF" opacity=".9"/><path d="' + path + '" fill="none" stroke="#4F46E5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
   titik.forEach(function (t, i) {
-    var x = X(i); if (t.nilai != null) s += '<circle cx="' + x + '" cy="' + Y(t.nilai) + '" r="5.5" fill="#F6C23E" stroke="#1F2A44" stroke-width="2.5"><title>' + esc((t.judul ? t.judul + ' — ' : '') + t.label + ': ' + t.nilai) + '</title></circle>';
+    var x = X(i); if (t.nilai != null) s += '<circle cx="' + x + '" cy="' + Y(t.nilai) + '" r="4.5" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.5"><title>' + esc((t.judul ? t.judul + ' — ' : '') + t.label + ': ' + t.nilai) + '</title></circle>';
     if (titik.length <= 12 || i % Math.ceil(titik.length / 10) === 0) s += '<text x="' + x + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(t.label) + '</text>';
   });
   return s + '</svg>';
@@ -131,12 +131,12 @@ function grafikTumpuk(data, seri, o) {
   o = o || {}; var W = 560, H = o.tinggi || 230, pl = 8, pb = 26, pt = 8;
   var maks = Math.max.apply(null, data.map(function (d) { return seri.reduce(function (s, x) { return s + (d[x.k] || 0); }, 0); }).concat([1]));
   var lb = (W - pl * 2) / data.length, bw = Math.min(46, lb * 0.6);
-  var s = '<svg class="grafik" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label || 'Grafik batang') + '"><line x1="0" x2="' + W + '" y1="' + (H - pb) + '" y2="' + (H - pb) + '" stroke="#1F2A44" stroke-width="2"/>';
+  var s = '<svg class="grafik" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label || 'Grafik batang') + '"><line x1="0" x2="' + W + '" y1="' + (H - pb) + '" y2="' + (H - pb) + '" stroke="#E2E8F0" stroke-width="1"/>';
   data.forEach(function (d, i) {
     var x = pl + i * lb + (lb - bw) / 2, y = H - pb, tot = 0;
-    seri.forEach(function (sr) { var v = d[sr.k] || 0; if (!v) return; var h = v / maks * (H - pb - pt); y -= h; tot += v; s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" fill="' + sr.warna + '" stroke="#1F2A44" stroke-width="2" rx="3"><title>' + esc(d.label + ' · ' + sr.label + ': ' + (o.fmt ? o.fmt(v) : v)) + '</title></rect>'; });
-    if (!tot) s += '<rect x="' + x + '" y="' + (H - pb - 3) + '" width="' + bw + '" height="3" fill="#D8CBB2"/>';
-    s += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" style="fill:#1F2A44">' + esc(d.label) + '</text>';
+    seri.forEach(function (sr) { var v = d[sr.k] || 0; if (!v) return; var h = v / maks * (H - pb - pt); y -= h; tot += v; s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" fill="' + sr.warna + '" stroke="#FFFFFF" stroke-width="1.5" rx="4"><title>' + esc(d.label + ' · ' + sr.label + ': ' + (o.fmt ? o.fmt(v) : v)) + '</title></rect>'; });
+    if (!tot) s += '<rect x="' + x + '" y="' + (H - pb - 3) + '" width="' + bw + '" height="3" fill="#E2E8F0"/>';
+    s += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(d.label) + '</text>';
   });
   return s + '</svg><div class="legenda" style="margin-top:8px">' + seri.map(function (x) { return '<span><i style="background:' + x.warna + '"></i>' + esc(x.label) + '</span>'; }).join('') + '</div>';
 }
@@ -144,20 +144,21 @@ function batangH(list, kkm) {
   if (!list.length) return '<p class="muted kecil">Belum ada data topik.</p>';
   return '<div class="batang-h">' + list.map(function (t) {
     var lemah = kkm != null && t.nilai < kkm;
-    return '<div class="b"><span title="' + esc(t.label) + '">' + esc(t.label) + '</span><div class="progres' + (lemah ? '' : ' mint') + '"><i style="width:' + Math.max(0, Math.min(100, t.nilai)) + '%;' + (lemah ? 'background:var(--pink)' : '') + '"></i></div><b class="angka">' + Math.round(t.nilai) + '</b></div>';
+    return '<div class="b"><span title="' + esc(t.label) + '">' + esc(t.label) + '</span><div class="progres' + (lemah ? '' : ' mint') + '"><i style="width:' + Math.max(0, Math.min(100, t.nilai)) + '%;' + (lemah ? 'background:#F43F5E' : '') + '"></i></div><b class="angka">' + Math.round(t.nilai) + '</b></div>';
   }).join('') + '</div>';
 }
 
 /* ---------- Sampul series (ilustrasi geometris orisinal) ---------- */
-var WARNA_SERI = { kuning: '#F6C23E', biru: '#A9B8F5', pink: '#F4B6C2', mint: '#BFE3D0', amber: '#FBE3A0' };
+var WARNA_SERI = { kuning: '#F59E0B', biru: '#6366F1', pink: '#F43F5E', mint: '#10B981', amber: '#F97316' };
+var GRADASI_SERI = { kuning: ['#D97706', '#FBBF24'], biru: ['#4338CA', '#818CF8'], pink: ['#BE123C', '#FB7185'], mint: ['#047857', '#34D399'], amber: ['#C2410C', '#FB923C'] };
 function warnaSeri(s) { var w = s.warna; if (WARNA_SERI[w]) return w; var k = Object.keys(WARNA_SERI), h = 0; String(s.mapel || s.nama || '').split('').forEach(function (c) { h += c.charCodeAt(0); }); return k[h % k.length]; }
 function sampulSeri(s) {
-  var w = WARNA_SERI[warnaSeri(s)], m = String(s.mapel || '').toLowerCase(), N = '#1F2A44', P = '#FFFDF8', d = '';
-  if (/mat/.test(m)) d = '<rect x="40" y="38" width="64" height="64" rx="8" fill="' + P + '" stroke="' + N + '" stroke-width="3"/><path d="M56 70h32M72 54v32" stroke="' + N + '" stroke-width="5" stroke-linecap="round"/><polygon points="132,100 170,36 208,100" fill="#FBE3A0" stroke="' + N + '" stroke-width="3"/><circle cx="246" cy="66" r="28" fill="#A9B8F5" stroke="' + N + '" stroke-width="3"/><path d="M232 66h28" stroke="' + N + '" stroke-width="4"/><circle cx="246" cy="56" r="3" fill="' + N + '"/><circle cx="246" cy="76" r="3" fill="' + N + '"/>';
-  else if (/ipa|fis|kim|bio/.test(m)) d = '<path d="M70 34h28M76 34v26l-22 40h60l-22-40V34" fill="' + P + '" stroke="' + N + '" stroke-width="3" stroke-linejoin="round"/><path d="M62 86h44l6 14H56z" fill="#BFE3D0" stroke="' + N + '" stroke-width="3"/><circle cx="190" cy="66" r="12" fill="#F6C23E" stroke="' + N + '" stroke-width="3"/><ellipse cx="190" cy="66" rx="48" ry="18" fill="none" stroke="' + N + '" stroke-width="3"/><ellipse cx="190" cy="66" rx="48" ry="18" fill="none" stroke="' + N + '" stroke-width="3" transform="rotate(60 190 66)"/><ellipse cx="190" cy="66" rx="48" ry="18" fill="none" stroke="' + N + '" stroke-width="3" transform="rotate(-60 190 66)"/>';
-  else if (/ingg|bahasa|eng/.test(m)) d = '<rect x="46" y="36" width="96" height="62" rx="12" fill="' + P + '" stroke="' + N + '" stroke-width="3"/><path d="M70 98l-8 16 22-16" fill="' + P + '" stroke="' + N + '" stroke-width="3" stroke-linejoin="round"/><text x="94" y="76" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="26" fill="' + N + '">Aa</text><path d="M168 40h62a10 10 0 0 1 10 10v54h-62a10 10 0 0 0-10 10z" fill="#FBE3A0" stroke="' + N + '" stroke-width="3"/><path d="M184 60h40M184 74h40M184 88h28" stroke="' + N + '" stroke-width="3" stroke-linecap="round"/>';
-  else d = '<path d="M60 38h70v72H60z" fill="' + P + '" stroke="' + N + '" stroke-width="3"/><path d="M74 56h42M74 70h42M74 84h28" stroke="' + N + '" stroke-width="3" stroke-linecap="round"/><path d="M170 104l40-66 14 8-40 66-18 8z" fill="#FBE3A0" stroke="' + N + '" stroke-width="3" stroke-linejoin="round"/><circle cx="252" cy="52" r="16" fill="#F4B6C2" stroke="' + N + '" stroke-width="3"/>';
-  return '<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="130" fill="' + w + '"/><circle cx="286" cy="120" r="40" fill="' + P + '" opacity=".35"/><circle cx="16" cy="8" r="26" fill="' + P + '" opacity=".35"/>' + d + '</svg>';
+  var ws = warnaSeri(s), g = GRADASI_SERI[ws], gid = 'gs' + ws, m = String(s.mapel || '').toLowerCase(), N = '#FFFFFF', P = 'rgba(255,255,255,.16)', A = 'rgba(255,255,255,.3)', d = '';
+  if (/mat/.test(m)) d = '<rect x="40" y="38" width="64" height="64" rx="8" fill="' + P + '" stroke="' + N + '" stroke-width="2.5"/><path d="M56 70h32M72 54v32" stroke="' + N + '" stroke-width="5" stroke-linecap="round"/><polygon points="132,100 170,36 208,100" fill="' + A + '" stroke="' + N + '" stroke-width="2.5"/><circle cx="246" cy="66" r="28" fill="' + A + '" stroke="' + N + '" stroke-width="2.5"/><path d="M232 66h28" stroke="' + N + '" stroke-width="4"/><circle cx="246" cy="56" r="3" fill="' + N + '"/><circle cx="246" cy="76" r="3" fill="' + N + '"/>';
+  else if (/ipa|fis|kim|bio/.test(m)) d = '<path d="M70 34h28M76 34v26l-22 40h60l-22-40V34" fill="' + P + '" stroke="' + N + '" stroke-width="2.5" stroke-linejoin="round"/><path d="M62 86h44l6 14H56z" fill="' + A + '" stroke="' + N + '" stroke-width="2.5"/><circle cx="190" cy="66" r="12" fill="' + A + '" stroke="' + N + '" stroke-width="2.5"/><ellipse cx="190" cy="66" rx="48" ry="18" fill="none" stroke="' + N + '" stroke-width="2.5"/><ellipse cx="190" cy="66" rx="48" ry="18" fill="none" stroke="' + N + '" stroke-width="2.5" transform="rotate(60 190 66)"/><ellipse cx="190" cy="66" rx="48" ry="18" fill="none" stroke="' + N + '" stroke-width="2.5" transform="rotate(-60 190 66)"/>';
+  else if (/ingg|bahasa|eng/.test(m)) d = '<rect x="46" y="36" width="96" height="62" rx="12" fill="' + P + '" stroke="' + N + '" stroke-width="2.5"/><path d="M70 98l-8 16 22-16" fill="' + P + '" stroke="' + N + '" stroke-width="2.5" stroke-linejoin="round"/><text x="94" y="76" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="26" fill="' + N + '">Aa</text><path d="M168 40h62a10 10 0 0 1 10 10v54h-62a10 10 0 0 0-10 10z" fill="' + A + '" stroke="' + N + '" stroke-width="2.5"/><path d="M184 60h40M184 74h40M184 88h28" stroke="' + N + '" stroke-width="2.5" stroke-linecap="round"/>';
+  else d = '<path d="M60 38h70v72H60z" fill="' + P + '" stroke="' + N + '" stroke-width="2.5"/><path d="M74 56h42M74 70h42M74 84h28" stroke="' + N + '" stroke-width="2.5" stroke-linecap="round"/><path d="M170 104l40-66 14 8-40 66-18 8z" fill="' + A + '" stroke="' + N + '" stroke-width="2.5" stroke-linejoin="round"/><circle cx="252" cy="52" r="16" fill="' + A + '" stroke="' + N + '" stroke-width="2.5"/>';
+  return '<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + g[0] + '"/><stop offset="1" stop-color="' + g[1] + '"/></linearGradient></defs><rect width="300" height="130" fill="url(#' + gid + ')"/><circle cx="286" cy="120" r="48" fill="#fff" opacity=".1"/><circle cx="16" cy="8" r="30" fill="#fff" opacity=".1"/>' + d + '</svg>';
 }
 
 /* ---------- Pemutar YouTube (IFrame API, dimuat saat perlu) ---------- */

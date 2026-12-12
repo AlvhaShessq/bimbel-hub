@@ -51,7 +51,7 @@ var Shell = {
     var peran = Sesi.peran(), menu = MENU[peran] || [], me = Sesi.me || {}, self = this;
     var sb = $('.sidebar'); if (!sb) return;
     sb.innerHTML = this.logo() + '<nav class="menu">' + menu.map(function (m) { return m.grup ? '<div class="grup">' + esc(m.grup) + '</div>' : '<a href="#/' + m.id + '" data-menu="' + m.id + '">' + ikon(m.ik) + '<span>' + esc(m.label) + '</span>' + self.badge(m) + '</a>'; }).join('') + '</nav>' +
-      '<div class="bawah"><a class="kartu datar biru" href="#/akun" style="display:flex;gap:10px;align-items:center;text-decoration:none;padding:10px"><span class="avatar">' + esc(inisial(me.nama)) + '</span><span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(me.nama || '') + '</b><small class="muted">Akun & sandi</small></span></a><nav class="menu"><a href="#" data-keluar>' + ikon('keluar') + '<span>Keluar</span></a></nav></div>';
+      '<div class="bawah"><a class="kartu datar" href="#/akun" style="display:flex;gap:10px;align-items:center;text-decoration:none;padding:10px"><span class="avatar">' + esc(inisial(me.nama)) + '</span><span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(me.nama || '') + '</b><small class="muted">Akun & sandi</small></span></a><nav class="menu"><a href="#" data-keluar>' + ikon('keluar') + '<span>Keluar</span></a></nav></div>';
     $('.topbar').innerHTML = this.logo() + '<a class="tombol kecil ikon-saja" href="#/akun" aria-label="Akun">' + ikon('user') + '</a>';
     var bawah = menu.filter(function (m) { return m.bawah; }), lain = menu.filter(function (m) { return m.id && !m.bawah; });
     $('.botnav').innerHTML = bawah.map(function (m) { return '<a href="#/' + m.id + '" data-menu="' + m.id + '">' + ikon(m.ik) + '<span>' + esc(m.pendek || m.label) + '</span>' + self.badge(m) + '</a>'; }).join('') +
@@ -118,13 +118,17 @@ var App = {
   layarMasuk: function () {
     var app = $('#app'); app.className = '';
     var peranDipilih = 'Murid';
-    app.innerHTML = '<div class="layar-login"><div class="kotak-login"><div class="kiri"><a class="logo"><span class="lambang">' + ikon('topi') + '</span><span><b>Bimbel Hub</b><small>Portal Belajar & Penagihan</small></span></a>' + ilustrasiLogin() +
-      '<div class="kartu datar"><b>Belajar jadi lebih seru!</b><p class="muted">Materi, kuis, perkembangan, jadwal les, dan tagihan dalam satu tempat.</p></div></div>' +
-      '<form class="kanan" id="fMasuk" novalidate><span class="chip amber" style="justify-self:start">Masuk ke akunmu</span><div><h1 style="font-size:30px">Masuk ke Bimbel Hub</h1><p class="muted" style="margin-top:6px">Pilih peran, lalu masukkan akun yang diberikan admin bimbel.</p></div>' +
+    app.innerHTML = '<div class="layar-login"><div class="kotak-login"><div class="kiri"><a class="logo"><span class="lambang">' + ikon('topi') + '</span><span><b>Bimbel Hub</b><small>Portal Belajar & Penagihan</small></span></a>' +
+      '<div><h2>Satu portal untuk belajar, memantau, dan menagih.</h2><div class="fitur">' +
+      '<div>' + ikon('video') + '<span><b>Materi & kuis terstruktur</b>Video per seri, catatan, dan test dengan skor otomatis.</span></div>' +
+      '<div>' + ikon('grafik') + '<span><b>Perkembangan yang terukur</b>Orang tua melihat nilai, kehadiran, dan jadwal anak.</span></div>' +
+      '<div>' + ikon('struk') + '<span><b>Tagihan & kwitansi rapi</b>Unggah bukti bayar, verifikasi admin, kwitansi digital.</span></div>' +
+      '</div></div><p class="kaki-kiri">Bimbel Hub &middot; Portal Belajar & Penagihan</p></div>' +
+      '<form class="kanan" id="fMasuk" novalidate><a class="logo logo-hp"><span class="lambang">' + ikon('topi') + '</span><span><b>Bimbel Hub</b><small>Portal Belajar & Penagihan</small></span></a><div><h1>Masuk ke akun Anda</h1><p class="muted" style="margin-top:6px">Pilih peran, lalu masukkan akun yang diberikan admin bimbel.</p></div>' +
       '<div class="peran-pilih" role="radiogroup" aria-label="Peran">' + [['Murid', 'topi', 'Murid'], ['Ortu', 'pengguna', 'Orang Tua'], ['Admin', 'gear', 'Admin/Guru']].map(function (p) { return '<button type="button" role="radio" data-peran="' + p[0] + '" class="' + (p[0] === peranDipilih ? 'aktif' : '') + '" aria-checked="' + (p[0] === peranDipilih) + '">' + ikon(p[1]) + p[2] + '</button>'; }).join('') + '</div>' +
       '<div class="isian" data-f="username"><label for="inUser" id="lblUser">Email / Username</label><div class="masuk-ikon">' + ikon('surat') + '<input id="inUser" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required placeholder="mis. rafi atau nama@email.com"></div><span class="galat" hidden></span></div>' +
       '<div class="isian" data-f="sandi"><label for="inSandi">Kata Sandi</label><div class="masuk-ikon">' + ikon('gembok') + '<input id="inSandi" name="sandi" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi"><button type="button" class="mata" aria-label="Tampilkan sandi">' + ikon('mata') + '</button></div><span class="galat" hidden></span></div>' +
-      '<button class="tombol utama penuh" type="submit" style="min-height:52px;font-size:16px">Masuk ' + ikon('panah') + '</button><hr style="border:0;border-top:2px solid var(--krem-2);width:100%"><p class="kecil muted" style="text-align:center">Lupa sandi? Hubungi admin bimbel untuk reset.</p></form></div></div><span class="deko a"></span><span class="deko b"></span>';
+      '<button class="tombol utama penuh" type="submit" style="min-height:48px;font-size:15px">Masuk ' + ikon('panah') + '</button><hr><p class="kecil muted" style="text-align:center">Lupa sandi? Hubungi admin bimbel untuk reset.</p></form></div></div>';
     var f = $('#fMasuk'), lbl = { Murid: ['Email / Username', 'mis. rafi atau nama@email.com'], Ortu: ['Email / No. HP', 'mis. 0812… atau nama@email.com'], Admin: ['Email / Username', 'admin'] };
     $$('[data-peran]', f).forEach(function (b) { b.onclick = function () { peranDipilih = b.dataset.peran; $$('[data-peran]', f).forEach(function (x) { x.classList.toggle('aktif', x === b); x.setAttribute('aria-checked', x === b); }); $('#lblUser').textContent = lbl[peranDipilih][0]; $('#inUser').placeholder = lbl[peranDipilih][1]; }; });
     $('.mata', f).onclick = function () { var i = $('#inSandi'); i.type = i.type === 'password' ? 'text' : 'password'; this.innerHTML = ikon(i.type === 'password' ? 'mata' : 'matatutup'); };
@@ -147,14 +151,6 @@ var App = {
     if (matchMedia('(hover:hover)').matches) setTimeout(function () { $('#inUser').focus(); }, 50);
   }
 };
-function ilustrasiLogin() {
-  return '<svg viewBox="0 0 320 240" style="width:100%;max-width:340px;justify-self:center;border:2.5px solid #1F2A44;border-radius:18px;background:#FFFDF8;box-shadow:4px 4px 0 #1F2A44" aria-hidden="true">' +
-    '<rect x="0" y="170" width="320" height="70" fill="#FBE3A0"/><circle cx="268" cy="54" r="30" fill="#F6C23E" stroke="#1F2A44" stroke-width="3"/>' +
-    '<rect x="40" y="96" width="120" height="78" rx="8" fill="#A9B8F5" stroke="#1F2A44" stroke-width="3"/><rect x="52" y="108" width="96" height="52" rx="4" fill="#FFFDF8" stroke="#1F2A44" stroke-width="2.5"/><path d="M64 146l18-18 14 12 22-22 18 16" fill="none" stroke="#1F2A44" stroke-width="3" stroke-linejoin="round"/>' +
-    '<rect x="186" y="118" width="80" height="56" rx="6" fill="#F4B6C2" stroke="#1F2A44" stroke-width="3"/><path d="M196 134h60M196 146h60M196 158h36" stroke="#1F2A44" stroke-width="3" stroke-linecap="round"/>' +
-    '<path d="M208 92l40-44 12 10-40 44-16 6z" fill="#FBE3A0" stroke="#1F2A44" stroke-width="3" stroke-linejoin="round"/><circle cx="96" cy="48" r="16" fill="#BFE3D0" stroke="#1F2A44" stroke-width="3"/><path d="M90 48l5 5 9-10" fill="none" stroke="#1F2A44" stroke-width="3"/></svg>';
-}
-
 /* ---------- Halaman publik: verifikasi kwitansi (tanpa login) ---------- */
 var Publik = {
   kwitansi: function (kode) {
