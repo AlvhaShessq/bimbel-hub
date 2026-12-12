@@ -412,3 +412,24 @@ hr { border: 0; border-top: 1px solid var(--garis-c); width: 100%; margin: 0; }
 .langkah-ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
 .baris-filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; align-items: end; }
 .baris-filter .masukan { min-height: 42px; }
+
+/* v1.2.1 — halaman video belajar (pemutar + info + tab, daftar episode di panel kanan) */
+.kelas-atas { display: grid; gap: 10px; margin-bottom: 14px; }
+.remah { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--teks-muted); }
+.remah a { color: var(--teks-muted); text-decoration: none; } .remah b { color: var(--primer-700); font-weight: 600; overflow-wrap: anywhere; }
+.remah svg { width: 12px; height: 12px; }
+.kelas-atas .kembali-kelas { justify-self: start; }
+@media (min-width: 900px) { .kelas-atas { grid-template-columns: 1fr auto; align-items: center; } .kelas-atas .remah { grid-column: 1; } .kelas-atas .chips { grid-column: 1; } .kelas-atas .kembali-kelas { grid-column: 2; grid-row: 1 / span 2; } }
+.info-ep { margin-top: 16px; } .info-ep-baris { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: flex-end; }
+.judul-ep { font-size: clamp(20px, 3vw, 26px); margin: 8px 0 4px; letter-spacing: -.01em; }
+.navigasi-ep { display: flex; gap: 8px; flex-wrap: wrap; } .tombol.mati { opacity: .45; pointer-events: none; }
+.chip.merah { background: var(--bahaya-50); color: var(--bahaya); font-weight: 700; letter-spacing: .02em; }
+.tab-ep { margin-top: 16px; padding: 0; overflow: hidden; }
+.tab-ep-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--garis-c); padding: 0 8px; overflow-x: auto; scrollbar-width: none; }
+.tab-ep-bar button { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; padding: 14px 12px; font-weight: 600; font-size: 14px; color: var(--teks-muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab-ep-bar button.aktif { color: var(--primer-700); border-bottom-color: var(--primer); } .tab-ep-bar button:focus-visible { outline: 2px solid var(--primer); outline-offset: -2px; }
+.tab-ep-isi { padding: 18px 20px; }
+.daftar-ep .posisi { background: var(--permukaan-2); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; display: grid; gap: 6px; }
+.episode-daftar a.aktif { background: var(--kuning); color: var(--teks); border-left: 3px solid var(--primer); }
+.episode-daftar a.aktif .no svg { width: 12px; height: 12px; }
+.bantuan-ep { background: var(--peringatan-50); border-color: #FDE68A; } .bantuan-ep h3 { display: flex; gap: 8px; align-items: center; font-size: 15px; }

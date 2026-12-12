@@ -294,7 +294,7 @@ var Router = {
     }).catch(function (e) {
       clearTimeout(tTulang);
       if (ctx.basi()) return;
-      isi.innerHTML = '<div class="kartu kosong"><div class="gambar">' + ikon('peringatan', 'l') + '</div><h3>Halaman gagal dimuat</h3><p>' + esc(e.message || e) + '</p><button class="tombol utama" onclick="Router.muatUlang()">' + ikon('segar') + 'Coba lagi</button></div>';
+      isi.innerHTML = '<div class="kartu kosong"><div class="gambar">' + ikon('peringatan', 'l') + '</div><h3>Halaman gagal dimuat</h3><p>' + esc(/tidak dikenal/i.test(String(e.message || e)) ? 'Server (Apps Script) belum diperbarui ke versi terbaru. Tempel berkas backend terbaru lalu Deploy → Kelola deployment → Versi baru.' : (e.message || e)) + '</p><button class="tombol utama" onclick="Router.muatUlang()">' + ikon('segar') + 'Coba lagi</button></div>';
       panel.innerHTML = ''; utama.classList.remove('berpanel');
       console.error(e);
     });

@@ -5,6 +5,23 @@
 var AD = ['Admin'];
 function opsiMurid(users) { return users.filter(function (u) { return u.role === 'Murid' && u.status === 'Aktif'; }).map(function (u) { return [u.user_id, u.nama + (u.jenjang ? ' (' + u.jenjang + ')' : '')]; }); }
 function tampilSandi(judul, nama, sandi) { Modal.buka({ judul: judul, isi: '<p>Sandi untuk <b>' + esc(nama) + '</b>. Salin & berikan ke pengguna — sandi ini hanya tampil sekali.</p><div class="pesan-pratinjau" style="font:700 20px/1.3 monospace;text-align:center;user-select:all">' + esc(sandi) + '</div>', tombol: [{ label: ikon('centang', 's') + 'Salin', kelas: 'utama', klik: function (m) { (navigator.clipboard ? navigator.clipboard.writeText(sandi) : Promise.reject()).then(function () { Toast.tampil('Sandi disalin', 'sukses'); }, function () { }); m.tutup(); } }] }); }
+/* Reset sandi: sandi bawaan (Pengaturan → Login & Keamanan) atau acak; opsional kirim ke email akun */
+function dialogReset(u) {
+  var adaEmail = !!(u.email && /^\S+@\S+\.\S+$/.test(u.email));
+  Modal.buka({ judul: 'Reset sandi', isi: '<p>Reset sandi <b>' + esc(u.nama) + '</b>. Sesi login lamanya akan berakhir.</p>' +
+    '<div style="display:grid;gap:10px;margin:12px 0"><label class="centang"><input type="radio" name="rmode" value="default" checked> Sandi bawaan <span class="muted kecil">(diatur di Pengaturan → Login &amp; Keamanan)</span></label>' +
+    '<label class="centang"><input type="radio" name="rmode" value="acak"> Sandi acak baru</label>' +
+    '<label class="centang"' + (adaEmail ? '' : ' style="opacity:.55"') + '><input type="checkbox" name="rmail"' + (adaEmail ? ' checked' : ' disabled') + '> Kirim ke email <b>' + esc(adaEmail ? u.email : 'belum ada email di akun ini') + '</b></label></div>' +
+    '<p class="kecil muted">Sandi sementara tetap ditampilkan di layar. Minta pengguna menggantinya di menu Akun.</p>',
+    tombol: [{ label: 'Batal' }, { label: 'Reset', kelas: 'utama', klik: function (m, btn) {
+      var mode = m.body.querySelector('input[name=rmode]:checked').value, kirim = !!m.body.querySelector('input[name=rmail]:checked');
+      kerjakan(btn, function () { return T('user.resetSandi', { user_id: u.user_id, mode: mode, kirim_email: kirim }); }).then(function (r) {
+        m.tutup(); tampilSandi('Sandi baru', u.nama, r.sandi);
+        var info = { antre: 'Email berisi sandi masuk antrean pengiriman.', tanpa_email: 'Akun ini belum punya email, sandi tidak dikirim.', email_nonaktif: 'Kanal email dimatikan di Pengaturan → WhatsApp & Email, sandi tidak dikirim.', gagal: 'Email tidak dapat diantrekan.' }[r.email];
+        if (info) Toast.tampil(info, r.email === 'antre' ? 'sukses' : undefined);
+      }, function (e) { Toast.galat(e); });
+    } }] });
+}
 function judulHal(sub, judul, kanan) { return '<div class="hal-h"><div>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '<h1>' + judul + '</h1></div>' + (kanan ? '<div class="chips">' + kanan + '</div>' : '') + '</div>'; }
 
 /* ---------- Dashboard ---------- */
@@ -193,7 +210,7 @@ Router.daftar('murid', { judul: 'Data Murid & Analisa', peran: AD, kerangka: 'ta
       ctx.aksi('tab', function (b) { st.tab = b.dataset.t; Router.tampilkan({ diam: true }); });
       ctx.aksi('baru', function () { var nama = ''; modalForm({ judul: 'Akun baru', fields: F_USER, data: { role: st.tab === 'Ortu' || st.tab === 'Admin' ? st.tab : 'Murid' }, simpan: function (d) { nama = d.nama; return T('user.simpan', d); }, sukses: 'Akun dibuat', setelah: function (r) { if (r.sandi_awal) tampilSandi('Akun dibuat', nama, r.sandi_awal); ctx.muatUlang(); } }); });
       ctx.aksi('ubah', function (b) { var u = cari(b.dataset.id); modalForm({ judul: 'Ubah akun', fields: F_USER.filter(function (f) { return f.k !== 'sandi'; }), data: u, simpan: function (d) { d.user_id = u.user_id; return T('user.simpan', d); }, setelah: ctx.muatUlang }); });
-      ctx.aksi('sandi', function (b) { var u = cari(b.dataset.id); konfirmasi('Reset sandi', 'Buat sandi baru untuk <b>' + esc(u.nama) + '</b>? Sesi login lamanya akan berakhir.', 'Reset').then(function (y) { if (y) kerjakan(null, function () { return T('user.resetSandi', { user_id: u.user_id }); }).then(function (r) { tampilSandi('Sandi baru', u.nama, r.sandi); }); }); });
+      ctx.aksi('sandi', function (b) { dialogReset(cari(b.dataset.id)); });
       ctx.aksi('status', function (b) { var u = cari(b.dataset.id), aktif = u.status === 'Aktif'; konfirmasi(aktif ? 'Nonaktifkan akun' : 'Aktifkan akun', (aktif ? 'Nonaktifkan' : 'Aktifkan') + ' akun <b>' + esc(u.nama) + '</b>?', aktif ? 'Nonaktifkan' : 'Aktifkan', aktif ? 'bahaya' : 'utama').then(function (y) { if (y) kerjakan(null, function () { return T('user.status', { user_id: u.user_id, status: aktif ? 'Nonaktif' : 'Aktif' }); }, 'Status diubah').then(ctx.muatUlang); }); });
     });
   } });
