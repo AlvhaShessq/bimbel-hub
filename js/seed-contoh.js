@@ -10,6 +10,8 @@ var SeedContoh = (function () {
   var PNG_BUKTI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
   var log = function () { }, nOk = 0, nGagal = 0;
 
+  /* Gambar bukti kecil yang berbeda tiap kali, karena backend menolak bukti yang sama dipakai dua kali. */
+  function buktiUnik() { try { var c = document.createElement('canvas'); c.width = 64; c.height = 40; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 40); g.fillStyle = '#4F46E5'; g.font = '10px sans-serif'; g.fillText('CONTOH', 4, 16); g.fillText(String(Date.now()).slice(-7) + Math.random().toString(36).slice(2, 5), 4, 32); return c.toDataURL('image/png'); } catch (e) { return PNG_BUKTI; } }
   function jeda(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function tgl(offsetHari, jam) {
     var d = new Date(); d.setDate(d.getDate() + offsetHari);
@@ -340,7 +342,7 @@ var SeedContoh = (function () {
       var list = daftar(saya && (saya.tagihan_aktif || saya.belum || saya), 'tagihan_id').filter(function (t) { return muridKeys.some(function (m) { return t.murid_id === id[m]; }) && belum.indexOf(t.status) > -1 && (!filter || filter(t)); });
       if (!list.length) throw new Error('Tidak ada tagihan belum bayar');
       var total = list.reduce(function (s, t) { return s + Number(t.jumlah || 0); }, 0);
-      await panggil(so, 'bayar.kirim', { tagihan_ids: list.map(function (t) { return t.tagihan_id; }), file: PNG_BUKTI, jumlah_transfer: total, metode: 'Transfer Bank', tgl_bayar: tgl(-1), no_referensi: 'CONTOH-' + Date.now().toString().slice(-6), catatan: catatan });
+      await panggil(so, 'bayar.kirim', { tagihan_ids: list.map(function (t) { return t.tagihan_id; }), file: buktiUnik(), jumlah_transfer: total, metode: 'Transfer Bank', tgl_bayar: tgl(-1), no_referensi: 'CONTOH-' + Date.now().toString().slice(-6), catatan: catatan });
       return list.length;
     }
     await langkah('Ibu Rina bayar tagihan bulan lalu Andi (akan disetujui)', function () { return bayar('o1', ['m1'], function (t) { return String(t.kode_tagihan || t.periode || '').indexOf(bulan(-1)) > -1 || /lalu/i.test(t.nama_tagihan || ''); }, 'Contoh: transfer BCA'); });
