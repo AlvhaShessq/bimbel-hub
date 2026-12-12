@@ -111,6 +111,8 @@ var SeedContoh = (function () {
         await langkah('Buat akun ' + u.role + ' ' + u.username, async function () {
           var d = { nama: u.nama, role: u.role, username: u.username, sandi: SANDI, catatan: 'DATA CONTOH — boleh dihapus' };
           if (u.jenjang) d.jenjang = u.jenjang;
+          /* Ortu wajib punya email/HP: pakai domain example.com (cadangan RFC 2606, tidak pernah menerima surat). */
+          if (u.role === 'Ortu') d.email = u.username + '@example.com';
           var r = await panggil(adm, 'user.simpan', d);
           u.sandi = (r && r.sandi_awal) || SANDI;
           if (r && r.user_id) id[u.key] = r.user_id;

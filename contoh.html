@@ -22,7 +22,7 @@
 <body>
   <div class="kartu">
     <h1>Isi data contoh Bimbel Hub</h1>
-    <p>Halaman ini hanya <b>menambah</b> data. Data lama tidak diubah atau dihapus. Semua data contoh diberi nama berawalan <b>Contoh</b> dan username berawalan <b>contoh.</b>, tanpa nomor HP dan email, jadi tidak ada WA atau email yang terkirim.</p>
+    <p>Halaman ini hanya <b>menambah</b> data. Data lama tidak diubah atau dihapus. Semua data contoh diberi nama berawalan <b>Contoh</b> dan username berawalan <b>contoh.</b>, tanpa nomor HP, jadi tidak ada WA terkirim. Akun orang tua memakai email @example.com, alamat cadangan yang tidak bisa menerima surat.</p>
     <form id="f">
       <label for="u">Username admin</label><input id="u" name="username" autocomplete="username" required>
       <label for="p">Sandi admin</label><input id="p" name="password" type="password" autocomplete="current-password" required>
@@ -32,7 +32,7 @@
   <div class="kartu"><div id="log">Menunggu…</div></div>
   <div class="kartu" id="hasil" hidden></div>
   <script src="./js/config.js?v=contoh"></script>
-  <script src="./js/seed-contoh.js?v=2"></script>
+  <script src="./js/seed-contoh.js?v=3"></script>
   <script>
     document.getElementById('f').addEventListener('submit', function (e) {
       e.preventDefault();
