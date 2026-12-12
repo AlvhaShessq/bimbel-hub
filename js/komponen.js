@@ -85,6 +85,7 @@ function eksporCSV(nama, kolom, baris) {
   var sel = function (s) { s = String(s == null ? '' : s); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   var csv = '\uFEFF' + kolom.map(function (c) { return sel(c.label); }).join(';') + '\n' + baris.map(function (r) { return kolom.map(function (c) { return sel(nilaiEkspor(c, r)); }).join(';'); }).join('\n');
   unduhTeks(nama.replace(/[^\w\-]+/g, '_') + '_' + tglIso() + '.csv', csv, 'text/csv;charset=utf-8');
+  catatUnduh('Ekspor Excel', nama, baris.length + ' baris');
 }
 var URL_JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', URL_QR = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
 function eksporPDF(judul, kolom, baris) {
@@ -103,6 +104,7 @@ function eksporPDF(judul, kolom, baris) {
       y += tinggi; doc.setDrawColor(220, 210, 190); doc.line(x0, y - 3.5, W - 12, y - 3.5);
     });
     doc.save(judul.replace(/[^\w\-]+/g, '_') + '_' + tglIso() + '.pdf');
+    catatUnduh('Ekspor PDF', judul, baris.length + ' baris');
   });
 }
 function namaBimbel() { return (Sesi.boot && Sesi.boot.setting && Sesi.boot.setting.nama_bimbel) || 'Bimbel Hub'; }
@@ -215,5 +217,6 @@ function cetakKwitansi(k) {
     doc.setFillColor(191, 227, 208); doc.roundedRect(qx - 2, qy + ukuran + 9, ukuran + 4, 9, 4, 4, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('LUNAS', qx + ukuran / 2, qy + ukuran + 15, { align: 'center' });
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.text('Kwitansi elektronik sah tanpa tanda tangan basah. Kode: ' + k.kode_qr, 14, 134);
     doc.save(k.no_kwitansi + '.pdf');
+    catatUnduh('Kwitansi PDF', k.no_kwitansi, rupiah(k.total));
   });
 }

@@ -59,7 +59,9 @@ var BACA = {};
 function aksiBaca(daftar) { daftar.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; }); }
 aksiBaca('auth.boot dash.admin dash.murid dash.ortu materi.series materi.detail test.list test.hasil test.penilaian test.detailAdmin progres.murid sesi.list analisa.murid jadwal.list ' +
   'tagihan.list tagihan.saya tagihan.pratinjau tagihan.tunggakan tagihan.riwayat tagihan.kwitansi kwitansi.verifikasi bayar.antrean reminder.pratinjau langganan.list ' +
-  'adm.master soal.list user.list notif.log notif.pengaturan crm.list file.lihat sistem.status sistem.audit migrasi.pindai');
+  'adm.master soal.list user.list notif.log notif.pengaturan crm.list file.lihat sistem.status sistem.audit migrasi.pindai ' +
+  'auth.config keamanan.info audit.list unduh.list');
+var TANPA_SEGAR = { 'notif.kuras': 1, 'unduh.catat': 1 };   // tulis ringan yang tidak membuat cache halaman basi
 function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
 ApiError.prototype = Object.create(Error.prototype);
 var API = {
@@ -81,7 +83,7 @@ var API = {
         if (er.code === 'AUTH_REQUIRED' && action !== 'auth.login') Sesi.berakhir(er.message);
         throw new ApiError(er.code, er.message, er.fields);
       }
-      if (!BACA[action] && action !== 'batch' && action !== 'notif.kuras') Data.setelahTulis(o.sesudah, res.sesudah);
+      if (!BACA[action] && action !== 'batch' && !TANPA_SEGAR[action]) Data.setelahTulis(o.sesudah, res.sesudah);
       return o.lengkap ? res : res.data;
     }, function (err) {
       if (!o.diam) Muat.selesai();
@@ -111,6 +113,12 @@ var API = {
     try { if (!CFG.GAS_API_URL) return; var k = 'warm_' + lingkup, t = +sessionStorage.getItem(k) || 0; if (Date.now() - t < 240000) return; sessionStorage.setItem(k, Date.now()); fetch(CFG.GAS_API_URL + '?w=' + lingkup, { mode: 'no-cors' }).catch(function () { }); } catch (e) { }
   }
 };
+/* Log Unduhan: catat diam-diam setiap data keluar dari aplikasi (kwitansi, ekspor, dokumen). */
+function catatUnduh(jenis, ref, ket) {
+  if (!Sesi.uid) return;
+  var ua = navigator.userAgent, perangkat = (/Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'Mac' : 'Lainnya') + (/Edg\//.test(ua) ? ' · Edge' : /Chrome/.test(ua) ? ' · Chrome' : /Safari/.test(ua) ? ' · Safari' : /Firefox/.test(ua) ? ' · Firefox' : '');
+  API.panggil('unduh.catat', { jenis: jenis, ref: ref || '', keterangan: ket || '', perangkat: perangkat }, { diam: true }).catch(function () { });
+}
 var kurasNotif = debounce(function () { API.panggil('notif.kuras', {}, { diam: true }).catch(function () { }); }, 600);
 
 /* ---------- Data: SWR + dedupe + epoch + batch + prefetch ---------- */

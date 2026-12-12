@@ -395,3 +395,13 @@ details.lipat summary { cursor: pointer; font-weight: 600; }
 hr { border: 0; border-top: 1px solid var(--garis-c); width: 100%; margin: 0; }
 @media print { .sidebar, .topbar, .botnav, .panel-kanan, .bar-atas, .tombol, .deko { display: none !important; } body { background: #fff; } .kartu, .tabel-wrap { box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* v1.2.0 — login Google & log */
+.atau { display: flex; align-items: center; gap: 12px; color: var(--teks-muted); font-size: 13px; margin: 2px 0 10px; }
+.atau::before, .atau::after { content: ''; flex: 1; border-top: 1px solid var(--garis-c); }
+.g-tombol { display: flex; justify-content: center; min-height: 44px; }
+#gWadah.sibuk { opacity: .55; pointer-events: none; }
+.kode-mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.langkah-ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.baris-filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; align-items: end; }
+.baris-filter .masukan { min-height: 42px; }

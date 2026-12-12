@@ -128,7 +128,7 @@ var App = {
       '<div class="peran-pilih" role="radiogroup" aria-label="Peran">' + [['Murid', 'topi', 'Murid'], ['Ortu', 'pengguna', 'Orang Tua'], ['Admin', 'gear', 'Admin/Guru']].map(function (p) { return '<button type="button" role="radio" data-peran="' + p[0] + '" class="' + (p[0] === peranDipilih ? 'aktif' : '') + '" aria-checked="' + (p[0] === peranDipilih) + '">' + ikon(p[1]) + p[2] + '</button>'; }).join('') + '</div>' +
       '<div class="isian" data-f="username"><label for="inUser" id="lblUser">Email / Username</label><div class="masuk-ikon">' + ikon('surat') + '<input id="inUser" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required placeholder="mis. rafi atau nama@email.com"></div><span class="galat" hidden></span></div>' +
       '<div class="isian" data-f="sandi"><label for="inSandi">Kata Sandi</label><div class="masuk-ikon">' + ikon('gembok') + '<input id="inSandi" name="sandi" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi"><button type="button" class="mata" aria-label="Tampilkan sandi">' + ikon('mata') + '</button></div><span class="galat" hidden></span></div>' +
-      '<button class="tombol utama penuh" type="submit" style="min-height:48px;font-size:15px">Masuk ' + ikon('panah') + '</button><hr><p class="kecil muted" style="text-align:center">Lupa sandi? Hubungi admin bimbel untuk reset.</p></form></div></div>';
+      '<button class="tombol utama penuh" type="submit" style="min-height:48px;font-size:15px">Masuk ' + ikon('panah') + '</button><div id="gWadah" hidden><div class="atau"><span>atau</span></div><div id="gBtn" class="g-tombol"></div></div><hr><p class="kecil muted" style="text-align:center">Lupa sandi? Hubungi admin bimbel untuk reset.</p></form></div></div>';
     var f = $('#fMasuk'), lbl = { Murid: ['Email / Username', 'mis. rafi atau nama@email.com'], Ortu: ['Email / No. HP', 'mis. 0812… atau nama@email.com'], Admin: ['Email / Username', 'admin'] };
     $$('[data-peran]', f).forEach(function (b) { b.onclick = function () { peranDipilih = b.dataset.peran; $$('[data-peran]', f).forEach(function (x) { x.classList.toggle('aktif', x === b); x.setAttribute('aria-checked', x === b); }); $('#lblUser').textContent = lbl[peranDipilih][0]; $('#inUser').placeholder = lbl[peranDipilih][1]; }; });
     $('.mata', f).onclick = function () { var i = $('#inSandi'); i.type = i.type === 'password' ? 'text' : 'password'; this.innerHTML = ikon(i.type === 'password' ? 'mata' : 'matatutup'); };
@@ -136,19 +136,39 @@ var App = {
       e.preventDefault(); var d = bacaForm(f), btn = $('button[type=submit]', f);
       var fl = {}; if (!d.username) fl.username = 'Isi email, username, atau nomor HP.'; if (!d.sandi) fl.sandi = 'Isi kata sandi.';
       if (Object.keys(fl).length) return galatForm(f, { fields: fl }); galatForm(f);
-      Data.hapusSemua();
-      var sesudah = [['auth.boot', {}], ['dash.admin', {}], ['dash.murid', {}], ['dash.ortu', {}]];   // halaman awal tiap peran — server menolak yang bukan perannya
-      kerjakan(btn, function () {
-        return T('auth.login', { username: d.username, sandi: d.sandi }, { lengkap: true, sesudah: sesudah }).then(function (res) {
-          Sesi.simpan(res.data.token, res.data.me);
-          var boot = res.sesudah && res.sesudah[0];
-          return (boot && boot.ok ? Promise.resolve(boot.data) : Q('auth.boot', {})).then(function (b) {
-            Sesi.terapkanBoot(b); Shell.pasang(); location.hash = '#/' + MENU_AWAL[Sesi.peran()]; App.jalan();
-          });
-        });
-      }).catch(function (e) { if (e.code === 'AUTH_FAILED' || e.code === 'LOCKED') galatForm(f, { fields: { sandi: e.message } }); });
+      kerjakan(btn, function () { return masuk('auth.login', { username: d.username, sandi: d.sandi }); }).catch(function (e) { if (e.code === 'AUTH_FAILED' || e.code === 'LOCKED') galatForm(f, { fields: { sandi: e.message } }); });
     };
     if (matchMedia('(hover:hover)').matches) setTimeout(function () { $('#inUser').focus(); }, 50);
+    /* Login 1 panggilan: masuk + boot + dashboard tiap peran (server menolak yang bukan perannya). */
+    function masuk(aksi, data) {
+      Data.hapusSemua();
+      return T(aksi, data, { lengkap: true, sesudah: [['auth.boot', {}], ['dash.admin', {}], ['dash.murid', {}], ['dash.ortu', {}]] }).then(function (res) {
+        Sesi.simpan(res.data.token, res.data.me);
+        var boot = res.sesudah && res.sesudah[0];
+        return (boot && boot.ok ? Promise.resolve(boot.data) : Q('auth.boot', {})).then(function (b) {
+          Sesi.terapkanBoot(b); Shell.pasang(); location.hash = '#/' + MENU_AWAL[Sesi.peran()]; App.jalan();
+        });
+      });
+    }
+    /* Login Google (opsional): tampil hanya bila admin sudah mengisi Client ID & menyalakan saklar. */
+    var pasangGoogle = function (cfg) {
+      if (!cfg || !cfg.google || !cfg.google_client_id || !$('#gBtn')) return;
+      muatSkrip('https://accounts.google.com/gsi/client').then(function () {
+        if (!window.google || !google.accounts || !$('#gBtn')) return;
+        google.accounts.id.initialize({ client_id: cfg.google_client_id, ux_mode: 'popup', cancel_on_tap_outside: true, callback: function (r) {
+          var w = $('#gWadah'); if (w) w.classList.add('sibuk');
+          masuk('auth.google', { credential: r.credential }).catch(function (e) { Toast.galat(e); if (w) w.classList.remove('sibuk'); });
+        } });
+        var el = $('#gBtn'); $('#gWadah').hidden = false;
+        google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'id', width: Math.min(400, Math.max(220, el.offsetWidth || 320)) });
+      }).catch(function () { });
+    };
+    try { pasangGoogle(JSON.parse(localStorage.getItem('bh_authcfg') || 'null')); } catch (e) { }
+    API.panggil('auth.config', {}, { diam: true }).then(function (cfg) {
+      var lama = localStorage.getItem('bh_authcfg'), baru = JSON.stringify(cfg);
+      try { localStorage.setItem('bh_authcfg', baru); } catch (e) { }
+      if (lama !== baru) { var w = $('#gWadah'); if (w && !cfg.google) w.hidden = true; else pasangGoogle(cfg); }
+    }).catch(function () { });
   }
 };
 /* ---------- Halaman publik: verifikasi kwitansi (tanpa login) ---------- */
